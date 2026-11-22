@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: good-meet
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/goodmeet}
+    username: ${DB_USERNAME:goodmeet}
+    password: ${DB_PASSWORD:goodmeet}
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    validate-on-migrate: false
+  modulith:
+    detection-strategy: explicitly-annotated
+
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+
+application:
+  livekit:
+    url: ${LIVEKIT_URL:ws://localhost:7880}
+    api-key: ${LIVEKIT_API_KEY:devkey}
+    api-secret: ${LIVEKIT_API_SECRET:goodmeet-livekit-dev-secret-0123456789abcdef}
+    token-ttl: 10m
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+    base-url: https://generativelanguage.googleapis.com
+    timeout: 60s
+  recording:
+    url: ${LIVEKIT_URL:ws://localhost:7880}
+    api-key: ${LIVEKIT_API_KEY:devkey}
+    api-secret: ${LIVEKIT_API_SECRET:goodmeet-livekit-dev-secret-0123456789abcdef}
+    layout: ${RECORDING_LAYOUT:grid}
+    container-directory: /out
+    host-directory: ${RECORDINGS_DIR:D:/good-meet-recordings}
+  mail:
+    from: ${MAIL_USERNAME:}
+    meeting-base-url: ${MEETING_BASE_URL:http://localhost:5173/meetings/}
+    time-zone: ${MAIL_TIME_ZONE:Asia/Ho_Chi_Minh}
