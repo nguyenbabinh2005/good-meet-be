@@ -18,7 +18,7 @@ export const config = {
   ttsVoice: process.env.GEMINI_TTS_VOICE ?? 'Kore',
   llmModel: process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite',
   geminiApiKey: process.env.GOOGLE_API_KEY ?? process.env.GEMINI_API_KEY,
-  wakeWords: (process.env.ASSISTANT_WAKE_WORDS ?? 'trợ lý,chợ lý,lý ơi,assistant')
+  wakeWords: (process.env.ASSISTANT_WAKE_WORDS ?? 'trợ lý,chợ lý,lý ơi,assistant,gemini')
     .split(',')
     .map((word) => word.trim().toLowerCase())
     .filter((word) => word.length > 0),
