@@ -13,17 +13,13 @@ class ConfiguredRecordingStorage implements RecordingStorage {
   }
 
   @Override
-  public String containerPath(String location) {
-    return join(properties.containerDirectory(), location);
-  }
-
-  @Override
-  public String hostPath(String location) {
-    return join(properties.hostDirectory(), location);
-  }
-
-  private static String join(String directory, String location) {
-    String base = directory.endsWith("/") ? directory.substring(0, directory.length() - 1) : directory;
-    return base + "/" + location;
+  public String publicUrl(String location) {
+    String base = properties.publicBaseUrl();
+    if (base == null || base.isBlank()) {
+      return null;
+    }
+    String trimmed = base.strip();
+    String normalized = trimmed.endsWith("/") ? trimmed.substring(0, trimmed.length() - 1) : trimmed;
+    return normalized + "/" + location;
   }
 }

@@ -54,8 +54,12 @@ application:
     api-key: ${LIVEKIT_API_KEY:devkey}
     api-secret: ${LIVEKIT_API_SECRET:goodmeet-livekit-dev-secret-0123456789abcdef}
     layout: ${RECORDING_LAYOUT:grid}
-    container-directory: /out
-    host-directory: ${RECORDINGS_DIR:D:/good-meet-recordings}
+    s3-endpoint: ${R2_ENDPOINT:}
+    s3-region: ${R2_REGION:auto}
+    s3-bucket: ${R2_BUCKET:}
+    s3-access-key: ${R2_ACCESS_KEY:}
+    s3-secret-key: ${R2_SECRET_KEY:}
+    public-base-url: ${R2_PUBLIC_BASE_URL:}
   mail:
     from: ${MAIL_USERNAME:}
     meeting-base-url: ${MEETING_BASE_URL:http://localhost:5173/meetings/}

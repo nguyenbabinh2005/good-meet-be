@@ -13,5 +13,18 @@ public record RecordingProperties(
     @NotBlank String apiKey,
     @NotBlank String apiSecret,
     @NotBlank String layout,
-    @NotBlank String containerDirectory,
-    @NotBlank String hostDirectory) {}
+    String s3Endpoint,
+    String s3Region,
+    String s3Bucket,
+    String s3AccessKey,
+    String s3SecretKey,
+    String publicBaseUrl) {
+
+  public boolean storageConfigured() {
+    return hasText(s3Bucket) && hasText(s3AccessKey) && hasText(s3SecretKey);
+  }
+
+  private static boolean hasText(String value) {
+    return value != null && !value.isBlank();
+  }
+}

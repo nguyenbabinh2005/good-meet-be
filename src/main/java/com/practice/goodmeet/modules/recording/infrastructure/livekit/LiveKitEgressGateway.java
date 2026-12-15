@@ -30,12 +30,8 @@ class LiveKitEgressGateway implements EgressGateway {
   }
 
   @Override
-  public String startRoomComposite(String roomName, String filepath) {
-    LivekitEgress.EncodedFileOutput output =
-        LivekitEgress.EncodedFileOutput.newBuilder()
-            .setFileType(LivekitEgress.EncodedFileType.MP4)
-            .setFilepath(filepath)
-            .build();
+  public String startRoomComposite(String roomName, String objectKey) {
+    LivekitEgress.EncodedFileOutput output = fileOutput(properties, objectKey);
     Response<LivekitEgress.EgressInfo> response =
         execute(
             egressServiceClient.startRoomCompositeEgress(roomName, output, properties.layout()));
@@ -68,6 +64,33 @@ class LiveKitEgressGateway implements EgressGateway {
     return Optional.of(
         new EgressEnded(
             info.getEgressId(), info.getStatus() == LivekitEgress.EgressStatus.EGRESS_COMPLETE));
+  }
+
+  static LivekitEgress.EncodedFileOutput fileOutput(RecordingProperties properties, String objectKey) {
+    if (!properties.storageConfigured()) {
+      throw new ResponseStatusException(
+          HttpStatus.SERVICE_UNAVAILABLE, "Recording storage is not configured");
+    }
+    LivekitEgress.S3Upload.Builder s3 =
+        LivekitEgress.S3Upload.newBuilder()
+            .setBucket(properties.s3Bucket())
+            .setAccessKey(properties.s3AccessKey())
+            .setSecret(properties.s3SecretKey());
+    if (hasText(properties.s3Endpoint())) {
+      s3.setEndpoint(properties.s3Endpoint()).setForcePathStyle(true);
+    }
+    if (hasText(properties.s3Region())) {
+      s3.setRegion(properties.s3Region());
+    }
+    return LivekitEgress.EncodedFileOutput.newBuilder()
+        .setFileType(LivekitEgress.EncodedFileType.MP4)
+        .setFilepath(objectKey)
+        .setS3(s3.build())
+        .build();
+  }
+
+  private static boolean hasText(String value) {
+    return value != null && !value.isBlank();
   }
 
   private static <T> Response<T> execute(Call<T> call) {

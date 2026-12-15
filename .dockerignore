@@ -1,0 +1,14 @@
+.git
+.gitignore
+.idea
+.vscode
+*.iml
+target
+logs
+*.log
+.env
+.env.*
+agent
+docker
+compose.yaml
+README.md

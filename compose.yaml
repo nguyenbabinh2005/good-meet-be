@@ -41,7 +41,6 @@ services:
       - livekit
     volumes:
       - ./docker/egress/egress.yaml:/etc/egress/egress.yaml:ro
-      - ${RECORDINGS_DIR:-D:/good-meet-recordings}:/out
 
 volumes:
   goodmeet-postgres-data:

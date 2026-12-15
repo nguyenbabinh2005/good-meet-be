@@ -4,7 +4,7 @@ import java.util.Optional;
 
 public interface EgressGateway {
 
-  String startRoomComposite(String roomName, String filepath);
+  String startRoomComposite(String roomName, String objectKey);
 
   void stop(String egressId);
 

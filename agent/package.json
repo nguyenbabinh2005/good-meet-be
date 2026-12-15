@@ -7,7 +7,8 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "dev": "npm run build && node dist/main.js dev",
-    "start": "npm run build && node dist/main.js start"
+    "start": "npm run build && node dist/main.js start",
+    "test": "vitest run"
   },
   "engines": {
     "node": ">=20"
@@ -22,6 +23,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }

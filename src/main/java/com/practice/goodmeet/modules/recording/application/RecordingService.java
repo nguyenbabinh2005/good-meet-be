@@ -25,7 +25,7 @@ public class RecordingService {
       UUID startedByParticipantId,
       RecordingStatus status,
       String fileLocation,
-      String filePath,
+      String fileUrl,
       Instant startedAt,
       Instant endedAt) {}
 
@@ -64,9 +64,7 @@ public class RecordingService {
     }
     UUID recordingId = UUID.randomUUID();
     String location = meeting.publicCode() + "/" + recordingId + ".mp4";
-    String egressId =
-        egressGateway.startRoomComposite(
-            meeting.mediaRoomId(), recordingStorage.containerPath(location));
+    String egressId = egressGateway.startRoomComposite(meeting.mediaRoomId(), location);
     return toView(
         recordingRepository.save(
             Recording.start(
@@ -134,7 +132,7 @@ public class RecordingService {
         recording.startedByParticipantId(),
         recording.status(),
         recording.fileLocation(),
-        recordingStorage.hostPath(recording.fileLocation()),
+        recordingStorage.publicUrl(recording.fileLocation()),
         recording.startedAt(),
         recording.endedAt());
   }
