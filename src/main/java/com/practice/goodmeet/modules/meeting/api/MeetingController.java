@@ -1,11 +1,13 @@
 package com.practice.goodmeet.modules.meeting.api;
 
+import com.practice.goodmeet.modules.identity.contract.RbacAuthorizer;
 import com.practice.goodmeet.modules.meeting.application.MediaRoom;
 import com.practice.goodmeet.modules.meeting.application.MeetingService;
 import com.practice.goodmeet.modules.meeting.application.RoomAdminService;
 import com.practice.goodmeet.modules.meeting.contract.MeetingInfo;
 import com.practice.goodmeet.modules.meeting.contract.MeetingStatus;
 import com.practice.goodmeet.shared.ApiHeaders;
+import com.practice.goodmeet.shared.security.RequirePermission;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -51,12 +53,18 @@ class MeetingController {
 
   private final MeetingService meetingService;
   private final RoomAdminService roomAdminService;
+  private final RbacAuthorizer rbacAuthorizer;
 
-  MeetingController(MeetingService meetingService, RoomAdminService roomAdminService) {
+  MeetingController(
+      MeetingService meetingService,
+      RoomAdminService roomAdminService,
+      RbacAuthorizer rbacAuthorizer) {
     this.meetingService = meetingService;
     this.roomAdminService = roomAdminService;
+    this.rbacAuthorizer = rbacAuthorizer;
   }
 
+  @RequirePermission("meetings.view")
   @GetMapping
   List<MeetingService.MyMeetingView> myMeetings(
       @RequestHeader(ApiHeaders.USER_ID) UUID userId,
@@ -72,12 +80,14 @@ class MeetingController {
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   MeetingInfo create(@Valid @RequestBody CreateRequest request) {
+    rbacAuthorizer.requirePermission(request.userId(), "meetings.create");
     return meetingService.create(request.userId(), request.displayName(), request.title());
   }
 
   @PostMapping("/scheduled")
   @ResponseStatus(HttpStatus.CREATED)
   MeetingInfo schedule(@Valid @RequestBody ScheduleRequest request) {
+    rbacAuthorizer.requirePermission(request.userId(), "meetings.schedule");
     return meetingService.schedule(
         request.userId(),
         request.displayName(),
@@ -86,6 +96,7 @@ class MeetingController {
         request.scheduledEndAt());
   }
 
+  @RequirePermission("meetings.schedule")
   @PutMapping("/{code}/schedule")
   MeetingInfo reschedule(
           @PathVariable String code,
@@ -95,12 +106,14 @@ class MeetingController {
             code, userId, request.scheduledStartAt(), request.scheduledEndAt());
   }
 
+  @RequirePermission("meetings.schedule")
   @PostMapping("/{code}/cancel")
   MeetingInfo cancel(
           @PathVariable String code, @RequestHeader(ApiHeaders.USER_ID) UUID userId) {
     return meetingService.cancel(code, userId);
   }
 
+  @RequirePermission("meetings.manage")
   @PostMapping("/{code}/end-session")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void endSession(
@@ -108,12 +121,14 @@ class MeetingController {
     meetingService.endSession(code, participantId);
   }
 
+  @RequirePermission("meetings.manage")
   @PostMapping("/{code}/end")
   MeetingInfo end(
       @PathVariable String code, @RequestHeader(ApiHeaders.PARTICIPANT_ID) UUID participantId) {
     return meetingService.end(code, participantId);
   }
 
+  @RequirePermission("meetings.manage")
   @PostMapping("/{code}/invitations")
   @ResponseStatus(HttpStatus.CREATED)
   MeetingService.InvitationView invite(
@@ -123,12 +138,14 @@ class MeetingController {
     return meetingService.invite(code, userId, request.email());
   }
 
+  @RequirePermission("meetings.view")
   @GetMapping("/{code}/invitations")
   List<MeetingService.InvitationView> invitations(
           @PathVariable String code, @RequestHeader(ApiHeaders.USER_ID) UUID userId) {
     return meetingService.invitations(code, userId);
   }
 
+  @RequirePermission("meetings.manage")
   @DeleteMapping("/{code}/invitations/{invitationId}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void removeInvitation(
@@ -138,12 +155,14 @@ class MeetingController {
     meetingService.removeInvitation(code, userId, invitationId);
   }
 
+  @RequirePermission("meetings.view")
   @GetMapping("/{code}/room-participants")
   List<MediaRoom.RoomParticipant> roomParticipants(
       @PathVariable String code, @RequestHeader(ApiHeaders.PARTICIPANT_ID) UUID participantId) {
     return roomAdminService.listParticipants(code, participantId);
   }
 
+  @RequirePermission("meetings.manage")
   @PostMapping("/{code}/room-participants/{identity}/kick")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void kick(
@@ -153,6 +172,7 @@ class MeetingController {
     roomAdminService.kick(code, participantId, identity);
   }
 
+  @RequirePermission("meetings.manage")
   @PostMapping("/{code}/room-participants/{identity}/mute")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void mute(

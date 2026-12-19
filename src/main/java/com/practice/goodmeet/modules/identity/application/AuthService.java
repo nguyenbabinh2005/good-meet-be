@@ -1,5 +1,7 @@
 package com.practice.goodmeet.modules.identity.application;
 
+import com.practice.goodmeet.modules.identity.domain.Role;
+import com.practice.goodmeet.modules.identity.domain.RoleRepository;
 import com.practice.goodmeet.modules.identity.domain.User;
 import com.practice.goodmeet.modules.identity.domain.UserRepository;
 import java.time.Clock;
@@ -13,10 +15,12 @@ import org.springframework.web.server.ResponseStatusException;
 public class AuthService {
 
   private final UserRepository userRepository;
+  private final RoleRepository roleRepository;
   private final Clock clock;
 
-  AuthService(UserRepository userRepository, Clock clock) {
+  AuthService(UserRepository userRepository, RoleRepository roleRepository, Clock clock) {
     this.userRepository = userRepository;
+    this.roleRepository = roleRepository;
     this.clock = clock;
   }
 
@@ -26,7 +30,11 @@ public class AuthService {
     if (userRepository.existsByEmail(normalized)) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered");
     }
-    userRepository.save(User.register(normalized, password, displayName, clock.instant()));
+    User saved = userRepository.save(User.register(normalized, password, displayName, clock.instant()));
+    // Least Privilege (PDF 7.1): assign lowest-privilege registered role (MEMBER) by default
+    roleRepository
+        .findByName(Role.MEMBER)
+        .ifPresent(role -> roleRepository.assignRoleToUser(saved.id(), role.id(), null, clock.instant()));
   }
 
   @Transactional(readOnly = true)

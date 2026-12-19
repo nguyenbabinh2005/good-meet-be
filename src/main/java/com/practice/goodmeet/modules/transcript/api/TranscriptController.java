@@ -2,6 +2,7 @@ package com.practice.goodmeet.modules.transcript.api;
 
 import com.practice.goodmeet.modules.transcript.application.TranscriptService;
 import com.practice.goodmeet.shared.ApiHeaders;
+import com.practice.goodmeet.shared.security.RequirePermission;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
@@ -26,6 +27,7 @@ class TranscriptController {
     this.transcriptService = transcriptService;
   }
 
+  @RequirePermission("transcripts.manage")
   @PutMapping("/notes")
   TranscriptService.NotesView setNotes(
       @PathVariable String code,
@@ -34,6 +36,7 @@ class TranscriptController {
     return transcriptService.setNotes(code, participantId, request.enabled());
   }
 
+  @RequirePermission("transcripts.view")
   @GetMapping("/transcripts")
   List<TranscriptService.TranscriptView> history(
       @PathVariable String code, @RequestHeader(ApiHeaders.PARTICIPANT_ID) UUID participantId) {

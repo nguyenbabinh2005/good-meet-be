@@ -2,6 +2,7 @@ package com.practice.goodmeet.modules.recording.api;
 
 import com.practice.goodmeet.modules.recording.application.RecordingService;
 import com.practice.goodmeet.shared.ApiHeaders;
+import com.practice.goodmeet.shared.security.RequirePermission;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -23,6 +24,7 @@ class RecordingController {
     this.recordingService = recordingService;
   }
 
+  @RequirePermission("recordings.manage")
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   RecordingService.RecordingView start(
@@ -30,12 +32,14 @@ class RecordingController {
     return recordingService.start(code, participantId);
   }
 
+  @RequirePermission("recordings.manage")
   @PostMapping("/stop")
   RecordingService.RecordingView stop(
       @PathVariable String code, @RequestHeader(ApiHeaders.PARTICIPANT_ID) UUID participantId) {
     return recordingService.stop(code, participantId);
   }
 
+  @RequirePermission("recordings.view")
   @GetMapping
   List<RecordingService.RecordingView> list(
       @PathVariable String code, @RequestHeader(ApiHeaders.PARTICIPANT_ID) UUID participantId) {

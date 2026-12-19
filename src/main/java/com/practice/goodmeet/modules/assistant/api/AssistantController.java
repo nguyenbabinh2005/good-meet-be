@@ -2,6 +2,7 @@ package com.practice.goodmeet.modules.assistant.api;
 
 import com.practice.goodmeet.modules.assistant.application.AssistantService;
 import com.practice.goodmeet.shared.ApiHeaders;
+import com.practice.goodmeet.shared.security.RequirePermission;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.util.UUID;
@@ -22,6 +23,7 @@ class AssistantController {
     this.assistantService = assistantService;
   }
 
+  @RequirePermission("assistant.manage")
   @PutMapping("/meetings/{code}/assistant")
   AssistantService.AssistantView setAssistant(
       @PathVariable String code,

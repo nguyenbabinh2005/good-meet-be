@@ -2,6 +2,7 @@ package com.practice.goodmeet.modules.summary.api;
 
 import com.practice.goodmeet.modules.summary.application.MinutesService;
 import com.practice.goodmeet.shared.ApiHeaders;
+import com.practice.goodmeet.shared.security.RequirePermission;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -23,6 +24,7 @@ class MinutesController {
     this.minutesService = minutesService;
   }
 
+  @RequirePermission("minutes.generate")
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   MinutesService.MinutesView generate(
@@ -30,12 +32,14 @@ class MinutesController {
     return minutesService.generate(code, userId);
   }
 
+  @RequirePermission("minutes.view")
   @GetMapping("/latest")
   MinutesService.MinutesView latest(
       @PathVariable String code, @RequestHeader(ApiHeaders.USER_ID) UUID userId) {
     return minutesService.latest(code, userId);
   }
 
+  @RequirePermission("minutes.view")
   @GetMapping
   List<MinutesService.MinutesView> history(
       @PathVariable String code, @RequestHeader(ApiHeaders.USER_ID) UUID userId) {

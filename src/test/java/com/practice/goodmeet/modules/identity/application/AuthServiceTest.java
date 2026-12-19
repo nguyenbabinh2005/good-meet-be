@@ -8,6 +8,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.practice.goodmeet.modules.identity.domain.Role;
+import com.practice.goodmeet.modules.identity.domain.RoleRepository;
 import com.practice.goodmeet.modules.identity.domain.User;
 import com.practice.goodmeet.modules.identity.domain.UserRepository;
 import java.time.Clock;
@@ -23,11 +25,16 @@ class AuthServiceTest {
   private static final Instant NOW = Instant.parse("2026-01-01T00:00:00Z");
 
   private final UserRepository userRepository = mock(UserRepository.class);
+  private final RoleRepository roleRepository = mock(RoleRepository.class);
   private final AuthService service =
-      new AuthService(userRepository, Clock.fixed(NOW, ZoneOffset.UTC));
+      new AuthService(userRepository, roleRepository, Clock.fixed(NOW, ZoneOffset.UTC));
 
   @Test
   void registerSavesUserWithNormalizedEmailAndStrippedName() {
+    Role memberRole = Role.create(Role.MEMBER, "Default member", NOW);
+    when(roleRepository.findByName(Role.MEMBER)).thenReturn(Optional.of(memberRole));
+    when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
     service.register("  An@Example.COM ", "secret1", "  An ");
 
     ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
@@ -36,6 +43,7 @@ class AuthServiceTest {
     assertThat(saved.getValue().displayName()).isEqualTo("An");
     assertThat(saved.getValue().password()).isEqualTo("secret1");
     assertThat(saved.getValue().createdAt()).isEqualTo(NOW);
+    verify(roleRepository).assignRoleToUser(saved.getValue().id(), memberRole.id(), null, NOW);
   }
 
   @Test

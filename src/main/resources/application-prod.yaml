@@ -1,0 +1,69 @@
+spring:
+  application:
+    name: good-meet
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://ep-polished-credit-bie6afx6-pooler.c-5.ap-southeast-1.aws.neon.tech/goodmeet?sslmode=require
+    username: neondb_owner
+    password: npg_nEme8DdKBL2p
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    validate-on-migrate: false
+    url: jdbc:postgresql://ep-polished-credit-bie6afx6.c-5.ap-southeast-1.aws.neon.tech/goodmeet?sslmode=require
+    user: neondb_owner
+    password: npg_nEme8DdKBL2p
+  modulith:
+    detection-strategy: explicitly-annotated
+
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+
+application:
+  livekit:
+    url: ${LIVEKIT_URL:ws://localhost:7880}
+    api-key: ${LIVEKIT_API_KEY:devkey}
+    api-secret: ${LIVEKIT_API_SECRET:goodmeet-livekit-dev-secret-0123456789abcdef}
+    token-ttl: 10m
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+    base-url: https://generativelanguage.googleapis.com
+    timeout: 60s
+  recording:
+    url: ${LIVEKIT_URL:ws://localhost:7880}
+    api-key: ${LIVEKIT_API_KEY:devkey}
+    api-secret: ${LIVEKIT_API_SECRET:goodmeet-livekit-dev-secret-0123456789abcdef}
+    layout: ${RECORDING_LAYOUT:grid}
+    s3-endpoint: ${R2_ENDPOINT:}
+    s3-region: ${R2_REGION:auto}
+    s3-bucket: ${R2_BUCKET:}
+    s3-access-key: ${R2_ACCESS_KEY:}
+    s3-secret-key: ${R2_SECRET_KEY:}
+    public-base-url: ${R2_PUBLIC_BASE_URL:}
+  mail:
+    from: ${MAIL_USERNAME:}
+    meeting-base-url: ${MEETING_BASE_URL:http://localhost:5173/meetings/}
+    time-zone: ${MAIL_TIME_ZONE:Asia/Ho_Chi_Minh}

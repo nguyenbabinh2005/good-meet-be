@@ -2,6 +2,7 @@ package com.practice.goodmeet.modules.meeting.api;
 
 import com.practice.goodmeet.modules.meeting.application.JoinService;
 import com.practice.goodmeet.shared.ApiHeaders;
+import com.practice.goodmeet.shared.security.RequirePermission;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -42,12 +43,14 @@ class JoinController {
     return ResponseEntity.accepted().body(new WaitingResponse(outcome.requestId()));
   }
 
+  @RequirePermission("meetings.manage")
   @GetMapping("/meetings/{code}/join-requests")
   List<JoinService.WaitingRequest> waiting(
       @PathVariable String code, @RequestHeader(ApiHeaders.PARTICIPANT_ID) UUID participantId) {
     return joinService.waiting(code, participantId);
   }
 
+  @RequirePermission("meetings.manage")
   @PostMapping("/join-requests/{requestId}/decision")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void decide(

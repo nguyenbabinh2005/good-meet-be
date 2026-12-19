@@ -2,6 +2,7 @@ package com.practice.goodmeet.modules.breakout.api;
 
 import com.practice.goodmeet.modules.breakout.application.BreakoutService;
 import com.practice.goodmeet.shared.ApiHeaders;
+import com.practice.goodmeet.shared.security.RequirePermission;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -31,12 +32,14 @@ class BreakoutController {
     this.breakoutService = breakoutService;
   }
 
+  @RequirePermission("breakout.view")
   @GetMapping
   List<BreakoutService.BreakoutRoomDetail> rooms(
       @PathVariable String code, @RequestHeader(ApiHeaders.PARTICIPANT_ID) UUID participantId) {
     return breakoutService.rooms(code, participantId);
   }
 
+  @RequirePermission("breakout.manage")
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   BreakoutService.BreakoutRoomView create(
@@ -46,6 +49,7 @@ class BreakoutController {
     return breakoutService.create(code, participantId, request.name());
   }
 
+  @RequirePermission("breakout.manage")
   @PutMapping("/{roomId}/participants/{targetParticipantId}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void assign(
@@ -56,6 +60,7 @@ class BreakoutController {
     breakoutService.assign(code, participantId, roomId, targetParticipantId);
   }
 
+  @RequirePermission("breakout.manage")
   @DeleteMapping("/{roomId}/participants/{targetParticipantId}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void returnToMain(
@@ -66,6 +71,7 @@ class BreakoutController {
     breakoutService.returnToMain(code, participantId, roomId, targetParticipantId);
   }
 
+  @RequirePermission("breakout.manage")
   @PostMapping("/{roomId}/close")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void close(
